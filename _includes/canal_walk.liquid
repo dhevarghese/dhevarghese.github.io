@@ -1,0 +1,94 @@
+<div class="canal-world">
+  <section class="quay" aria-labelledby="walk-title">
+    <script>
+      // Lay out the live view before first paint. Without scripts the illustration stays,
+      // and it comes back if the canal has not been drawn a few seconds in.
+      if (document.documentElement.classList.contains("legacy-canal") && !/[?&]view=(sketch|print)\b/.test(location.search)) {
+        const quay = document.currentScript.parentElement;
+        quay.dataset.view = "live";
+        setTimeout(() => { if (!quay.hidden && !quay.querySelector(".type-canal")) delete quay.dataset.view; }, 5000);
+      }
+    </script>
+    <header class="quay-heading">
+      <h1 id="walk-title">A walk <em>in Amsterdam</em></h1>
+      <div class="quay-view">
+        <fieldset class="portrait-modes canal-modes" hidden>
+          <legend class="sr-only">Canal rendering</legend>
+          <label><input type="radio" name="canal-view" value="live" checked><span>ASCII</span></label>
+          <label><input type="radio" name="canal-view" value="print"><span>Before</span></label>
+          <label><input type="radio" name="canal-view" value="sketch"><span>Sketch</span></label>
+        </fieldset>
+        <button class="quay-time" type="button" hidden><i class="ti ti-moon" aria-hidden="true"></i><span>Visit at dusk</span></button>
+      </div>
+    </header>
+    <div class="quay-print">
+      <div class="walk-stage" tabindex="0" role="group" aria-label="Amsterdam canal and towpath" aria-describedby="walk-instructions"
+           data-day="{{ '/assets/img/notebook/canal-walk.webp' | relative_url }}" data-dusk="{{ '/assets/img/notebook/canal-evening.webp' | relative_url }}">
+        <div class="quay-frontage" hidden>
+          {% for place in site.data.canal_places %}
+            <a class="quay-sign" style="left: {{ place.position | times: 100 }}%; top: {{ place.sign_height }}%" href="#{{ place.id }}" data-door="{{ place.id }}" aria-label="Enter the {{ place.name | downcase }}">
+              <i class="ti ti-{{ place.icon }}" aria-hidden="true"></i>{{ place.name }}
+            </a>
+          {% endfor %}
+        </div>
+        <button type="button" class="canal-walker" aria-label="Say hello to Dheeraj" title="Say hello" hidden>
+          <img class="walker-idle" src="{{ '/assets/img/notebook/dheeraj-sprite.webp' | relative_url }}" width="72" height="144" alt="">
+          <span class="walker-stride" aria-hidden="true"></span>
+        </button>
+        <p class="walker-note" role="status" hidden></p>
+      </div>
+      <nav class="quay-route" aria-label="Stops along the canal">
+        {% for place in site.data.canal_places %}
+          <a href="{{ place.url | relative_url }}" data-stop="{{ place.id }}" data-position="{{ place.position }}" data-note="{{ place.note | escape }}" data-name="{{ place.name }}"><span class="route-dot" aria-hidden="true"></span><strong>{{ place.name }}</strong><small>{{ place.subject }}</small></a>
+        {% endfor %}
+      </nav>
+    </div>
+    <div class="walk-help" hidden>
+      <p id="walk-instructions">Tap the path or use ← → to walk. Choose a sign to step inside.</p>
+      <div class="quay-options">
+        <button type="button" class="canal-sound" aria-pressed="false" hidden><i class="ti ti-volume-off" aria-hidden="true"></i> Canal sounds</button>
+        <button type="button" class="walk-water-toggle" aria-pressed="true" hidden><i class="ti ti-ripple" aria-hidden="true"></i> Water motion</button>
+      </div>
+    </div>
+  </section>
+  {% for place in site.data.canal_places %}
+    <section class="canal-room" id="{{ place.id }}" data-room="{{ place.id }}" aria-labelledby="heading-{{ place.id }}" hidden>
+      <div class="room-topline">
+        <a class="room-return" href="#at-{{ place.id }}">← Back to the canal</a>
+        <button type="button" class="canal-sound" aria-pressed="false" hidden><i class="ti ti-volume-off" aria-hidden="true"></i> Canal sounds</button>
+      </div>
+      <div class="room-spread">
+        {% if place.id == 'bridge' %}
+          <div class="bridge-pond">{% include koi_pond.liquid %}</div>
+        {% else %}
+          <div class="room-art"><img src="{{ place.art | append: '.webp' | prepend: '/assets/img/notebook/pixel/' | relative_url }}" width="560" height="560" alt="" loading="lazy"></div>
+        {% endif %}
+        <div class="room-details">
+          <p class="room-subject"><i class="ti ti-{{ place.icon }}" aria-hidden="true"></i> {{ place.subject }}</p>
+          <h2 id="heading-{{ place.id }}" tabindex="-1">{{ place.title }}</h2>
+          {% case place.id %}
+            {% when 'bridge' %}
+              <p>I’m Dheeraj, a PhD researcher at the University of Amsterdam. I study how models connect images, language, and actions. I’m also a Venture Fellow at <a href="https://thecreatorfund.com/">Creator Fund</a>.</p>
+              <p>Tap the water to feed the koi below the bridge. Walk east for my papers and code. You’ll find the lab’s lunch talks at the café at the far end.</p>
+            {% when 'reading-room' %}
+              {% bibliography --group_by none --template canal-paper %}
+            {% when 'bookshop' %}
+              {% assign posts = site.posts | where_exp: 'post', 'post.blog_index != false' | sort: 'date' | reverse %}
+              {% if posts.size > 0 %}
+                <ul class="room-list">{% for post in posts limit: 5 %}<li><a href="{{ post.redirect | default: post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ul>
+              {% else %}
+                <p>I’m keeping this shelf for short research notes. The first post is still to come.</p>
+                <a class="shelf-link" href="#reading-room">Browse the papers next door →</a>
+              {% endif %}
+            {% when 'workshop' %}
+              <ul class="room-list">{% for repo in site.data.repositories.github_repos %}<li><a href="https://github.com/{{ repo }}">{{ repo | split: '/' | last }} <span aria-hidden="true">↗</span></a></li>{% endfor %}</ul>
+            {% when 'cafe' %}
+              <p>Twice a month we gather over sandwiches for Soos Talks. A few talks from the lab table.</p>
+              <ul class="room-list">{% for talk in site.data.soos_talks.talks limit: 3 %}<li>{{ talk.topic | escape }}<small>{{ talk.speaker | escape }}</small></li>{% endfor %}</ul>
+          {% endcase %}
+          <a class="room-destination" href="{{ place.url | relative_url }}">{{ place.link }} <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  {% endfor %}
+</div>

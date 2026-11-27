@@ -14,60 +14,39 @@ layout: default
 
 {% assign url_beginning = page.url | slice: 0, 6 %}
 
-<div class="post">
-  <header class="post-header">
-    <h1 class="post-title">{{ page.title }}</h1>
-    <p class="post-meta">
-      Created in {{ page.date | date: '%B %d, %Y' }}
-      {% if page.author %}by {{ page.author }}{% endif %}
-      {% if page.last_updated %}, last updated in {{ page.last_updated | date: '%B %d, %Y' }}{% endif %}
-      {% if page.meta %}• {{ page.meta }}{% endif %}
-    </p>
-    <p class="post-tags">
-      {% if url_beginning == '/blog/' %}
-        <a href="{{ year | prepend: '/blog/' | prepend: site.baseurl}}"> <i class="fa-solid fa-calendar fa-sm"></i> {{ year }} </a>
-      {% else %}
+{% assign is_note = false %}
+{% if url_beginning == '/blog/' %}{% assign is_note = true %}{% endif %}
+<div class="{% if is_note %}research-note{% else %}post{% endif %}">
+  {% if is_note %}
+    {% include research_note.liquid %}
+  {% else %}
+    <header class="post-header">
+      <h1 class="post-title">{{ page.title }}</h1>
+      <p class="post-meta">
+        Created in {{ page.date | date: '%B %d, %Y' }}
+        {% if page.author %}by {{ page.author }}{% endif %}
+        {% if page.last_updated %}, last updated in {{ page.last_updated | date: '%B %d, %Y' }}{% endif %}
+        {%- if page.meta %}, {{ page.meta }}{% endif %}
+      </p>
+      <p class="post-tags">
         <i class="fa-solid fa-calendar fa-sm"></i> {{ year }}
-      {% endif %}
-      {% if tags != '' %}
-        &nbsp; &middot; &nbsp;
-        {% for tag in page.tags %}
-          {% if url_beginning == '/blog/' %}
-            <a href="{{ tag | slugify | prepend: '/blog/tag/' | prepend: site.baseurl}}"> <i class="fa-solid fa-hashtag fa-sm"></i> {{ tag }}</a>
-            &nbsp;
-          {% else %}
-            <i class="fa-solid fa-hashtag fa-sm"></i> {{ tag }} &nbsp;
-          {% endif %}
-        {% endfor %}
-      {% endif %}
+        {% if tags != '' %}
+          {% for tag in page.tags %}<i class="fa-solid fa-hashtag fa-sm"></i> {{ tag }} &nbsp;{% endfor %}
+        {% endif %}
+        {% if categories != '' %}
+          {% for category in page.categories %}<i class="fa-solid fa-tag fa-sm"></i> {{ category }} &nbsp;{% endfor %}
+        {% endif %}
+      </p>
+    </header>
 
-      {% if categories != '' %}
-        &nbsp; &middot; &nbsp;
-        {% for category in page.categories %}
-          {% if url_beginning == '/blog/' %}
-            <a href="{{ category | slugify | prepend: '/blog/category/' | prepend: site.baseurl}}">
-              <i class="fa-solid fa-tag fa-sm"></i> {{ category -}}
-            </a>
-            &nbsp;
-          {% else %}
-            <i class="fa-solid fa-tag fa-sm"></i> {{ category }} &nbsp;
-          {% endif %}
-        {% endfor %}
+    <article class="post-content">
+      {% if page.toc and page.toc.beginning %}
+        <div id="table-of-contents">{% toc %}</div>
+        <hr>
       {% endif %}
-    </p>
-  </header>
-
-  <article class="post-content">
-    {% if page.toc and page.toc.beginning %}
-      <div id="table-of-contents">
-        {% toc %}
-      </div>
-      <hr>
-    {% endif %}
-    <div id="markdown-content">
-      {{ content }}
-    </div>
-  </article>
+      <div id="markdown-content">{{ content }}</div>
+    </article>
+  {% endif %}
 
   {% if page.citation %}
     {% include citation.liquid %}
@@ -91,5 +70,11 @@ layout: default
   {% endif %}
   {% if site.giscus and page.giscus_comments %}
     {% include giscus.liquid %}
+  {% endif %}
+  {% if is_note %}
+    <footer class="note-credit">
+      Reading layout adapted from <a href="https://shikun.io/projects/clarity">Clarity by Shikun Liu</a>.
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">Layout license</a>
+    </footer>
   {% endif %}
 </div>

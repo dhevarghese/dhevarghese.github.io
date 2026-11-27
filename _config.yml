@@ -7,11 +7,11 @@ first_name: Dheeraj
 middle_name: 
 last_name: Varghese
 email: d.varghese@uva.nl
-description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  
+description: >
+  Dheeraj Varghese researches multimodal learning, generative models, and interactive visual intelligence at the University of Amsterdam.
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> & <a href="https://github.com/alshedivat/al-folio">al-folio</a>.
-keywords: jekyll, jekyll-theme, academic-website, portfolio-website # add your own keywords or leave empty
+keywords: Dheeraj Varghese, multimodal learning, computer vision, University of Amsterdam
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: 👨🏾‍🔬 # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
 
@@ -44,8 +44,21 @@ rss_icon: false
 # Layout
 # -----------------------------------------------------------------------------
 
-navbar_fixed: true
-footer_fixed: true
+navbar_fixed: false
+footer_fixed: false
+
+# Animated ASCII tile background (General Intuition–style grid)
+ascii_background:
+  enabled: false
+  scope: site # site | home (about page only)
+  cell_size: 12
+  text_opacity: 0.88
+  tile_opacity: 0.42
+  brightness: 1.05
+  contrast: 1.12
+  flicker: 0.05
+  tint_mix: 0.72
+  video: "/assets/video/amsterdam.mp4" # H.264 MP4 required — convert .mov with ffmpeg (see below)
 
 # Dimensions
 max_width: 800px
@@ -208,6 +221,9 @@ kramdown:
 include: ["_pages"]
 exclude:
   - bin/
+  - AGENTS.md
+  - soos-talks.zip
+  - assets/pdf/soos_talks/
   - CONTRIBUTING.md
   - CUSTOMIZE.md
   - Dockerfile
@@ -251,6 +267,12 @@ plugins:
 # Sitemap settings
 defaults:
   - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      toc: true
+  - scope:
       path: "assets"
     values:
       sitemap: false
@@ -263,6 +285,8 @@ sass:
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
+  # cssminify2 breaks custom properties inside calc(). Sass compresses the theme above.
+  compress_css: false
   exclude: ["robots.txt"]
   uglifier_args:
     harmony: true
@@ -338,6 +362,10 @@ filtered_bibtex_keywords:
     poster,
     preview,
     selected,
+    short_title,
+    card_art,
+    card_summary,
+    short_venue,
     slides,
     supp,
     video,
@@ -408,7 +436,7 @@ enable_darkmode: true # enables switching between light/dark modes
 enable_navbar_social: false # enables displaying social links in the navbar on the about page
 enable_project_categories: true # enables categorization of projects into multiple categories
 enable_medium_zoom: true # enables image zoom feature (as on medium.com)
-enable_progressbar: true # enables a horizontal progress bar linked to the vertical scroll position
+enable_progressbar: false # enables a horizontal progress bar linked to the vertical scroll position
 enable_video_embedding: false # enables video embedding for bibtex entries. If false, the button opens the video link in a new window.
 
 # -----------------------------------------------------------------------------

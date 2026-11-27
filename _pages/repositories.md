@@ -1,47 +1,22 @@
 ---
 layout: page
 permalink: /repositories/
-title: code
-description: Some of my work! :)
+title: Code
 nav: true
 nav_order: 4
 ---
 
-## GitHub
-
-{% if site.data.repositories.github_users %}
-
-<div class="repositories d-flex flex-wrap flex-md-row flex-column justify-content-between align-items-center">
-  {% for user in site.data.repositories.github_users %}
-    {% include repository/repo_user.liquid username=user %}
-  {% endfor %}
-</div>
-
----
-
-{% if site.repo_trophies.enabled %}
-{% for user in site.data.repositories.github_users %}
-{% if site.data.repositories.github_users.size > 1 %}
-
-  <h4>{{ user }}</h4>
-  {% endif %}
-  <div class="repositories d-flex flex-wrap flex-md-row flex-column justify-content-between align-items-center">
-  {% include repository/repo_trophies.liquid username=user %}
-  </div>
-
----
-
-{% endfor %}
-{% endif %}
-{% endif %}
-
-## GitHub Repositories
-
-{% if site.data.repositories.github_repos %}
-
-<div class="repositories d-flex flex-wrap flex-md-row flex-column justify-content-between align-items-center">
+<ul class="code-index">
   {% for repo in site.data.repositories.github_repos %}
-    {% include repository/repo.liquid repository=repo %}
+    <li>
+      <a href="https://github.com/{{ repo }}">
+        <div><h2>{{ repo | split: '/' | last }}</h2>
+        {% if site.data.repositories.descriptions[repo] %}<p>{{ site.data.repositories.descriptions[repo] }}</p>{% endif %}</div>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </li>
   {% endfor %}
-</div>
-{% endif %}
+</ul>
+{% for user in site.data.repositories.github_users %}
+  <a class="text-link" href="https://github.com/{{ user }}">More on GitHub <span aria-hidden="true">↗</span></a>
+{% endfor %}

@@ -1,0 +1,36 @@
+<section class="pixel-tour" aria-labelledby="tour-title">
+  <div class="tour-grid">
+    <div class="tour-window">
+      <header class="tour-mast">
+        <h1 id="tour-title">Walk the canal</h1>
+        <p>Scroll to walk with me.</p>
+      </header>
+      {% include pixel_stage.liquid tour=true %}
+      <div class="tour-console">
+        <div class="tour-story">
+          {% for place in site.data.canal_places %}
+            <section class="tour-stop" id="at-{{ place.id }}" data-position="{{ place.position }}" data-place="{{ place.id }}" aria-labelledby="stop-{{ place.id }}">
+              <div class="stop-copy game-dialogue">
+                <img class="speaker-face" src="{{ '/assets/img/notebook/guide-face.png' | relative_url }}" width="72" height="72" alt="">
+                <div class="stop-text">
+                  <h2 id="stop-{{ place.id }}">{{ place.title }}</h2>
+                  <p>{{ place.note }}</p>
+                </div>
+                <a class="stop-enter" data-open="{{ place.id }}" href="{{ place.url | relative_url }}">{% if place.id == 'bridge' %}Look under the bridge{% else %}Enter the {{ place.name | downcase }}{% endif %}</a>
+              </div>
+            </section>
+          {% endfor %}
+        </div>
+        <div class="tour-switchboard">
+          <nav class="tour-line" aria-label="Jump to a stop">
+            {% for place in site.data.canal_places %}<a href="#at-{{ place.id }}" data-jump="{{ place.id }}">{{ place.name }}</a>{% endfor %}
+          </nav>
+          <button type="button" class="canal-sound tour-audio" aria-pressed="false" hidden><i class="ti ti-volume-off" aria-hidden="true"></i> Canal sounds</button>
+        </div>
+      </div>
+    </div>
+    <div class="tour-track" aria-hidden="true"></div>
+  </div>
+  <a class="tour-end text-link" href="{{ '/canal/variations/' | relative_url }}">Try the two 3D variations</a>
+  <a class="tour-end text-link ml-3" href="{{ '/' | relative_url }}">Back to the homepage</a>
+</section>

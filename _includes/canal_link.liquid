@@ -1,0 +1,2 @@
+{% assign place = site.data.canal_places | where: 'id', page.canal_place | first %}
+<a class="canal-crosslink" href="{{ '/canal/' | relative_url }}#{{ place.id }}"><i class="ti ti-walk" aria-hidden="true"></i> Visit the {{ place.name | downcase }} <span aria-hidden="true">↗</span></a>

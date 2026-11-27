@@ -1,0 +1,27 @@
+header,
+body > .container,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+#ascii-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: transparent;
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ascii-bg {
+    display: none;
+  }
+}

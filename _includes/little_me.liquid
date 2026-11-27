@@ -1,0 +1,29 @@
+<section class="little-intro" aria-labelledby="intro-name">
+  <div class="little-copy">
+    <p class="little-affiliation">University of Amsterdam <span aria-hidden="true">/</span> VIS Lab</p>
+    <h1 id="intro-name">{{ site.first_name }} <em>{{ site.last_name }}</em></h1>
+    <p class="little-bio">{{ page.intro }}</p>
+  </div>
+  <div class="little-exhibit" data-little-scene>
+    <div class="little-field">
+      <img class="little-poster" src="{{ '/assets/img/notebook/little-dheeraj.webp' | relative_url }}" width="960" height="558" alt="Dheeraj sits in the meadow with his knees up, both feet flat and palms planted behind him. Beside him are books, a handheld console and coffee.">
+      <canvas hidden aria-label="Close-up of Dheeraj" aria-pressed="false" role="button" tabindex="0" aria-describedby="little-instruction"></canvas>
+      <a class="little-hotspot" data-object="library" href="{{ '/publications/#varghese-2026-tinylibrary' | relative_url }}" aria-label="Books, TinyLibrary"></a>
+      <a class="little-hotspot" data-object="game" href="{{ '/publications/#varghese2026playsuite' | relative_url }}" aria-label="Handheld console, PlaySuite"></a>
+      <a class="little-hotspot" data-object="coffee" href="{{ '/soos-talks/' | relative_url }}" aria-label="Coffee cup, Soos Talks"></a>
+    </div>
+    <div class="little-caption">
+      <p class="little-instruction" id="little-instruction" hidden>Tap me or pick an object.</p>
+      <div class="little-note" hidden>
+        <p id="little-portrait-instruction" hidden>Hi, I’m Dheeraj. Drag to turn me around, or use the left and right arrow keys.</p>
+        <div class="little-note-actions">
+          <a data-note-link href="{{ '/#about-title' | relative_url }}">More about me</a>
+          {% if page.kofi_url and page.kofi_url != empty %}
+            <a data-kofi-link href="{{ page.kofi_url | escape }}" hidden>Buy me a Ko-fi</a>
+          {% endif %}
+          <button type="button" data-note-close>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

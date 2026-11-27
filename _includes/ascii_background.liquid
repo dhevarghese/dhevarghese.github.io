@@ -1,0 +1,51 @@
+{% if show_ascii_bg %}
+  <style>
+    header,
+    body > .container,
+    footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    #ascii-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    #ascii-bg canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #ascii-bg {
+        display: none;
+      }
+    }
+  </style>
+
+  <div id="ascii-bg" aria-hidden="true">
+    <canvas></canvas>
+    {% if site.ascii_background.video != '' %}
+      <video data-ascii-video muted loop playsinline preload="auto" aria-hidden="true"></video>
+    {% endif %}
+  </div>
+  <script>
+    window.__ASCII_BG__ = {
+      cellSize: {{ site.ascii_background.cell_size | default: 12 }},
+      textOpacity: {{ site.ascii_background.text_opacity | default: 0.88 }},
+      tileOpacity: {{ site.ascii_background.tile_opacity | default: 0.42 }},
+      brightness: {{ site.ascii_background.brightness | default: 1.05 }},
+      contrast: {{ site.ascii_background.contrast | default: 1.12 }},
+      flicker: {{ site.ascii_background.flicker | default: 0.05 }},
+      tintMix: {{ site.ascii_background.tint_mix | default: 0.72 }},
+      videoSrc: {{ site.ascii_background.video | relative_url | jsonify }},
+    };
+  </script>
+  <script defer src="{{ '/assets/js/ascii-background.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}

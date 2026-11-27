@@ -1,20 +1,32 @@
+// Publication disclosures work with a keyboard and do not require the theme scripts.
+document.querySelectorAll(".paper-row").forEach((row) => {
+  const authors = row.querySelector(".more-authors");
+  if (authors) {
+    authors.addEventListener("click", () => {
+      const names = document.getElementById(authors.getAttribute("aria-controls"));
+      names.hidden = !names.hidden;
+      authors.setAttribute("aria-expanded", String(!names.hidden));
+      authors.firstElementChild.hidden = !names.hidden;
+      authors.lastElementChild.hidden = names.hidden;
+    });
+  }
+
+  const controls = row.querySelectorAll(".links button[aria-controls]");
+  controls.forEach((button) => {
+    button.addEventListener("click", () => {
+      const expand = button.getAttribute("aria-expanded") === "false";
+      controls.forEach((control) => {
+        const open = control === button && expand;
+        const panel = document.getElementById(control.getAttribute("aria-controls"));
+        panel.hidden = !open;
+        panel.classList.toggle("open", open);
+        control.setAttribute("aria-expanded", String(open));
+      });
+    });
+  });
+});
+
 $(document).ready(function () {
-  // add toggle functionality to abstract, award and bibtex buttons
-  $("a.abstract").click(function () {
-    $(this).parent().parent().find(".abstract.hidden").toggleClass("open");
-    $(this).parent().parent().find(".award.hidden.open").toggleClass("open");
-    $(this).parent().parent().find(".bibtex.hidden.open").toggleClass("open");
-  });
-  $("a.award").click(function () {
-    $(this).parent().parent().find(".abstract.hidden.open").toggleClass("open");
-    $(this).parent().parent().find(".award.hidden").toggleClass("open");
-    $(this).parent().parent().find(".bibtex.hidden.open").toggleClass("open");
-  });
-  $("a.bibtex").click(function () {
-    $(this).parent().parent().find(".abstract.hidden.open").toggleClass("open");
-    $(this).parent().parent().find(".award.hidden.open").toggleClass("open");
-    $(this).parent().parent().find(".bibtex.hidden").toggleClass("open");
-  });
   $("a").removeClass("waves-effect waves-light");
 
   // bootstrap-toc

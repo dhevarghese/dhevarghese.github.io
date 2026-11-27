@@ -1,0 +1,54 @@
+---
+layout: default
+---
+{% assign variants = site.data.walk_variations %}
+{% if page.variation %}
+  {% assign current = variants | where: 'id', page.variation | first %}
+  <section class="walk-variation" aria-labelledby="variation-title">
+    <header class="variation-heading">
+      <h1 id="variation-title">{{ current.title }}</h1>
+      <nav class="variation-links" aria-label="Switch walks">
+        <a href="{{ '/canal/variations/' | relative_url }}">Compare walks</a>
+        {% for variant in variants %}{% unless variant.id == current.id %}<a href="{{ variant.url | relative_url }}">{{ variant.title }}</a>{% endunless %}{% endfor %}
+      </nav>
+    </header>
+    <div class="variation-frame" data-world="{{ current.id }}">
+      <picture class="variation-still">
+        <source media="(max-width: 620px)" srcset="{{ current.id | append: '-portrait.webp' | prepend: '/assets/img/notebook/variations/' | relative_url }}">
+        <img src="{{ current.id | append: '.webp' | prepend: '/assets/img/notebook/variations/' | relative_url }}" width="1280" height="720" alt="{{ current.alt }}">
+      </picture>
+      <canvas class="variation-canvas" tabindex="0" aria-label="{{ current.title }}. Interactive three-dimensional walk." aria-describedby="world-controls" hidden></canvas>
+      <div class="world-tools" hidden>
+        {% if current.id == 'grove' %}<button type="button" data-lantern aria-pressed="true">Lantern</button>{% endif %}
+        <button type="button" data-reset>Reset walk</button>
+      </div>
+    </div>
+    <div class="world-foot">
+      <p id="world-controls" hidden><span class="walk-touch">Tap the ground to walk. Drag to turn.</span><span class="walk-keys">Click the ground or use WASD or arrow keys to walk. Drag or press Q and E to turn.</span></p>
+      <p class="world-status" role="status" hidden>Showing the still view. Interactive walking needs WebGL.</p>
+      <a href="{{ current.source }}">Inspiration by {{ current.reference }}</a>
+    </div>
+    <noscript><p>Showing the still view. Enable JavaScript to walk around.</p></noscript>
+  </section>
+{% else %}
+  <section class="variation-compare" aria-labelledby="variations-title">
+    <header class="variation-heading">
+      <div>
+        <h1 id="variations-title">Two ways to walk</h1>
+        <p>Choose a scene to walk through it with me.</p>
+      </div>
+      <a class="variation-canal-link" href="{{ '/canal/' | relative_url }}">Original canal walk</a>
+    </header>
+    <div class="variation-pair">
+      {% for variant in variants %}
+        <article>
+          <a class="variation-card" href="{{ variant.url | relative_url }}">
+            <img src="{{ variant.id | append: '.webp' | prepend: '/assets/img/notebook/variations/' | relative_url }}" width="1280" height="720" alt="{{ variant.alt }}">
+            <h2>{{ variant.title }}</h2>
+          </a>
+          <p>{{ variant.description }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}

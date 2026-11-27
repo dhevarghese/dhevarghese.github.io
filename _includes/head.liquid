@@ -5,9 +5,7 @@
 <link rel="stylesheet" href="{{ '/assets/css/bootstrap.min.css' | relative_url | bust_file_cache }}">
 <link
   rel="stylesheet"
-  href="{{ site.third_party_libraries.mdb.url.css }}"
-  integrity="{{ site.third_party_libraries.mdb.integrity.css }}"
-  crossorigin="anonymous"
+  href="{{ '/assets/css/mdb.min.css' | relative_url }}"
 >
 
 <!-- Bootstrap Table -->
@@ -23,13 +21,6 @@
 
 <!-- Fonts & Icons -->
 <link defer rel="stylesheet" href="{{ '/assets/css/academicons.min.css' | relative_url | bust_file_cache }}">
-<link
-  defer
-  rel="stylesheet"
-  type="text/css"
-  href="{{ site.third_party_libraries.google_fonts.url.fonts }}"
->
-
 <!-- Code Syntax Highlighting -->
 <link
   defer
@@ -65,6 +56,28 @@
   <link rel="shortcut icon" href="{{ site.icon | prepend: '/assets/img/' | relative_url | bust_file_cache}}">
 {% endif %}
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url | bust_css_cache }}">
+<link rel="stylesheet" href="{{ '/assets/css/notebook.css' | relative_url | bust_file_cache }}">
+{% if page.permalink == '/canal/' %}
+  <link rel="stylesheet" href="{{ '/assets/css/koi-pond.css' | relative_url | bust_file_cache }}">
+{% endif %}
+{% if page.permalink == '/canal/' %}<link rel="stylesheet" href="{{ '/assets/css/canal.css' | relative_url | bust_file_cache }}">{% endif %}
+{% if page.layout == 'about' or page.permalink == '/canal/' %}
+  <link rel="stylesheet" href="{{ '/assets/css/pixel-walk.css' | relative_url | bust_file_cache }}">
+{% endif %}
+{% if page.permalink == '/canal/' %}
+  <script>if (['live','ascii','sketch','print'].includes(new URLSearchParams(location.search).get('view'))) document.documentElement.classList.add('legacy-canal');</script>
+{% endif %}
+{% assign article_path = page.url | slice: 0, 6 %}
+{% if page.layout == 'post' and article_path == '/blog/' or page.url == '/blog/preview/' %}
+  <link rel="stylesheet" href="{{ '/assets/css/research-note.css' | relative_url | bust_file_cache }}">
+{% endif %}
+<link rel="stylesheet" href="{{ '/assets/css/pixel-interface.css' | relative_url | bust_file_cache }}">
+{% if page.layout == 'about' %}
+  <link rel="stylesheet" href="{{ '/assets/css/little-me.css' | relative_url | bust_file_cache }}">
+{% endif %}
+{% if page.layout == 'walk-variation' %}
+  <link rel="stylesheet" href="{{ '/assets/css/walk-variations.css' | relative_url | bust_file_cache }}">
+{% endif %}
 <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
 
 <!-- Dark Mode -->

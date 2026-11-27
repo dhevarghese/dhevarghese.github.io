@@ -12,4 +12,5 @@ node_modules/
 vendor
 _source/
 soos-talks.zip
+assets/pdf/soos_talks/
 *.Zone.Identifier

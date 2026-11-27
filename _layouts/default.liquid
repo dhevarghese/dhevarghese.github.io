@@ -16,12 +16,24 @@
   </head>
 
   <!-- Body -->
-  <body class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}">
+  {% assign show_ascii_bg = false %}
+  {% if site.ascii_background.enabled %}
+    {% if site.ascii_background.scope == 'home' %}
+      {% if page.url == '/' or page.permalink == '/' %}
+        {% assign show_ascii_bg = true %}
+      {% endif %}
+    {% else %}
+      {% assign show_ascii_bg = true %}
+    {% endif %}
+  {% endif %}
+  <body class="{% if page.layout == 'about' %}home-page {% elsif page.permalink == '/canal/' %}canal-page {% elsif page.nav %}index-page {% endif %}{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}{% if show_ascii_bg %} ascii-bg-active{% endif %}">
+    <a class="skip-to-main" href="#main-content">Skip to content</a>
+    {% include ascii_background.liquid %}
     <!-- Header -->
     {% include header.liquid %}
 
     <!-- Content -->
-    <div class="container mt-5" role="main">
+    <main class="container mt-5" id="main-content">
       {% if page.toc and page.toc.sidebar %}
         {% if page.toc.sidebar == 'right' %}
           <div class="row">
@@ -45,12 +57,22 @@
       {% else %}
         {{ content }}
       {% endif %}
-    </div>
+    </main>
 
     <!-- Footer -->
     {% include footer.liquid %}
 
     <!-- JavaScripts -->
+    {% if page.permalink == '/canal/' %}
+      <script type="module" src="{{ '/assets/js/koi-pond.js' | relative_url | bust_file_cache }}"></script>
+    {% endif %}
+    {% if page.layout == 'walk-variation' %}
+      {% if page.variation %}<script type="module" src="{{ '/assets/js/walk-variation.js' | relative_url | bust_file_cache }}"></script>{% endif %}
+    {% elsif page.layout == 'about' %}
+      <script type="module" src="{{ '/assets/js/little-field.js' | relative_url | bust_file_cache }}"></script>
+    {% elsif page.permalink == '/canal/' %}
+      <script type="module" src="{{ '/assets/js/pixel-entry.js' | relative_url | bust_file_cache }}"></script>
+    {% else %}
     {% include scripts/jquery.liquid %}
     {% include scripts/bootstrap.liquid %}
     {% include scripts/masonry.liquid %}
@@ -71,5 +93,6 @@
     {% include scripts/wechatModal.liquid %}
     {% include scripts/imageLayouts.liquid %}
     {% include scripts/jekyll_tabs.liquid %}
+    {% endif %}
   </body>
 </html>

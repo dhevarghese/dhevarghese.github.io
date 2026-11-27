@@ -1,23 +1,20 @@
 // Has to be in the head tag, otherwise a flicker effect will occur.
 
-// Toggle through light, dark, and system theme settings.
+// Follow the system again when a toggle returns to its preferred appearance.
 let toggleThemeSetting = () => {
-  let themeSetting = determineThemeSetting();
-  if (themeSetting == "system") {
-    setThemeSetting("light");
-  } else if (themeSetting == "light") {
-    setThemeSetting("dark");
-  } else {
-    setThemeSetting("system");
-  }
+  const next = determineComputedTheme() === "dark" ? "light" : "dark";
+  const system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  setThemeSetting(next === system ? "system" : next);
 };
 
 // Change the theme setting and apply the theme.
 let setThemeSetting = (themeSetting) => {
-  localStorage.setItem("theme", themeSetting);
-
   document.documentElement.setAttribute("data-theme-setting", themeSetting);
-
+  try {
+    localStorage.setItem("theme", themeSetting);
+  } catch {
+    // The current tab can still switch themes when storage is unavailable.
+  }
   applyTheme();
 };
 
@@ -50,6 +47,7 @@ let applyTheme = () => {
   }
 
   document.documentElement.setAttribute("data-theme", theme);
+  updateThemeLabel(theme);
 
   // Add class to tables.
   let tables = document.getElementsByTagName("table");
@@ -196,7 +194,14 @@ let transTheme = () => {
 // Determine the expected state of the theme toggle, which can be "dark", "light", or
 // "system". Default is "system".
 let determineThemeSetting = () => {
-  let themeSetting = localStorage.getItem("theme");
+  let themeSetting = document.documentElement.getAttribute("data-theme-setting");
+  if (!themeSetting) {
+    try {
+      themeSetting = localStorage.getItem("theme");
+    } catch {
+      themeSetting = "system";
+    }
+  }
   if (themeSetting != "dark" && themeSetting != "light" && themeSetting != "system") {
     themeSetting = "system";
   }
@@ -219,6 +224,14 @@ let determineComputedTheme = () => {
   }
 };
 
+let updateThemeLabel = (theme) => {
+  const toggle = document.getElementById("light-toggle");
+  if (!toggle) return;
+  const label = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+  toggle.setAttribute("aria-label", label);
+  toggle.title = label;
+};
+
 let initTheme = () => {
   let themeSetting = determineThemeSetting();
 
@@ -228,6 +241,8 @@ let initTheme = () => {
   document.addEventListener("DOMContentLoaded", function () {
     const mode_toggle = document.getElementById("light-toggle");
 
+    if (!mode_toggle) return;
+    updateThemeLabel(determineComputedTheme());
     mode_toggle.addEventListener("click", function () {
       toggleThemeSetting();
     });

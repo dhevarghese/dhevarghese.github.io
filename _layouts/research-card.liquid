@@ -1,0 +1,13 @@
+---
+---
+{% assign paper_url = entry.html | default: entry.pdf | default: entry.url %}
+<a class="research-card" href="{% if paper_url %}{{ paper_url }}{% else %}{{ '/publications/' | relative_url }}#{{ entry.key }}{% endif %}">
+  {% if entry.card_art %}
+    <div class="research-art {{ entry.card_art }}">
+      <img src="{{ entry.card_art | append: '.webp' | prepend: '/assets/img/notebook/pixel/' | relative_url }}" width="480" height="480" alt="" loading="lazy">
+    </div>
+  {% endif %}
+  <p class="paper-meta">{{ entry.short_venue | default: entry.journal | default: entry.booktitle }} <span aria-hidden="true">/</span> {{ entry.year }}</p>
+  <h3>{{ entry.short_title | default: entry.title }}</h3>
+  {% if entry.card_summary %}<p class="paper-summary">{{ entry.card_summary }}</p>{% endif %}
+</a>

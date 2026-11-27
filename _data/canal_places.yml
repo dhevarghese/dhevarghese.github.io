@@ -1,0 +1,55 @@
+- id: bridge
+  name: Bridge
+  title: At the bridge
+  position: 0.15
+  sign_height: 47
+  icon: map-pin
+  subject: About
+  url: /#about-title
+  link: More about me
+  art: canal
+  note: I’m Dheeraj. Walk with me? My papers are just across the water.
+- id: reading-room
+  name: Reading room
+  title: The reading room
+  position: 0.365
+  sign_height: 55
+  icon: books
+  subject: Publications
+  url: /publications/
+  link: All publications
+  art: room-reading
+  note: I keep my papers here. One started with a shelf of illustrated children’s books.
+- id: bookshop
+  name: Bookshop
+  title: The bookshop
+  position: 0.54
+  sign_height: 48
+  icon: notebook
+  subject: Blog
+  url: /blog/
+  link: Research notebook
+  art: room-bookshop
+  note: This is where my shorter research notes will live.
+- id: workshop
+  name: Workshop
+  title: The workshop
+  position: 0.68
+  sign_height: 55
+  icon: tools
+  subject: Code
+  url: /repositories/
+  link: All code
+  art: room-workshop
+  note: There’s code for the papers here, and a small Java game called Waves.
+- id: cafe
+  name: Café
+  title: The canal café
+  position: 0.89
+  sign_height: 48
+  icon: coffee
+  subject: Soos Talks
+  url: /soos-talks/
+  link: All Soos Talks
+  art: room-cafe
+  note: Every two weeks someone from the lab brings a talk, and we eat sandwiches together.

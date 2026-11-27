@@ -2,6 +2,15 @@ github_users:
   - dhevarghese
 
 github_repos:
+  - dhevarghese/TinyLibrary
+  - dhevarghese/PlaySuite
   - dhevarghese/NeoBabel
   - tinlaboratory/taxonomigqa
   - dhevarghese/Waves
+
+descriptions:
+  dhevarghese/TinyLibrary: Training and evaluation code for experiments with illustrated children’s books.
+  dhevarghese/PlaySuite: A benchmark for testing how visual models play unfamiliar games.
+  dhevarghese/NeoBabel: Code for our unified multilingual model for image generation and inpainting.
+  tinlaboratory/taxonomigqa: Experiments on how vision and language models use taxonomic knowledge.
+  dhevarghese/Waves: A small game written in Java.

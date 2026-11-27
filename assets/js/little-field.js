@@ -1,0 +1,414 @@
+import * as THREE from "../third-party/three-r160/three.module.min.js";
+import { createLittleDheeraj } from "./little-dheeraj.js";
+import { createMeadow, stations } from "./little-meadow.js";
+
+const exhibit = document.querySelector("[data-little-scene]");
+if (exhibit) mount(exhibit);
+
+async function mount(exhibit) {
+  const canvas = exhibit.querySelector("canvas");
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: "low-power",
+    });
+  } catch {
+    return; // The poster and its linked objects remain usable.
+  }
+  renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-3.2, 3.2, 2.2, -2.2, 0.1, 40);
+  camera.position.set(2.35, 3.05, 8.8);
+  camera.lookAt(0, 0.79, 0);
+  const sky = new THREE.HemisphereLight(0xfff4df, 0xc9b99f, 1.75);
+  const key = new THREE.DirectionalLight(0xfff1d7, 2.15);
+  key.position.set(-3.4, 6.7, 4.1);
+  key.castShadow = true;
+  Object.assign(key.shadow.camera, { left: -3.9, right: 3.9, top: 3.8, bottom: -3.8, near: 0.5, far: 16 });
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.normalBias = 0.009;
+  key.shadow.bias = -0.0003;
+  const rim = new THREE.DirectionalLight(0xf6f7ea, 0.85);
+  rim.position.set(3, 3, -3);
+  scene.add(sky, key, rim);
+  const shade = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 18),
+    new THREE.ShadowMaterial({ opacity: 0.15, depthWrite: false }),
+  );
+  shade.rotation.x = -Math.PI / 2;
+  shade.position.y = -0.003;
+  shade.receiveShadow = true;
+  scene.add(shade);
+  const clay = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.85,
+    metalness: 0,
+    side: THREE.DoubleSide,
+  });
+  let figure;
+  try {
+    figure = await createLittleDheeraj(camera);
+  } catch {
+    renderer.dispose();
+    return;
+  }
+  const { objects, wash, footShadow } = createMeadow(scene, clay);
+  scene.add(figure.root);
+
+  const host = exhibit.closest(".little-intro");
+  const field = canvas.parentElement;
+  const poster = exhibit.querySelector(".little-poster");
+  const hint = exhibit.querySelector(".little-instruction");
+  const note = exhibit.querySelector(".little-note");
+  const portraitHint = note.querySelector("#little-portrait-instruction");
+  const noteLink = note.querySelector("[data-note-link]");
+  const kofiLink = note.querySelector("[data-kofi-link]");
+  const close = note.querySelector("[data-note-close]");
+  const aboutURL = noteLink.href;
+  const stationLinks = new Map([...field.querySelectorAll("[data-object]")].map((a) => [a.dataset.object, a]));
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let reducedMotion = motion.matches;
+  const home = new THREE.Vector3(0, 0, -0.14),
+    goal = home.clone(),
+    place = figure.root.position;
+  place.copy(home);
+  const wideCamera = camera.position.clone();
+  let portrait = false,
+    zoomMix = 0,
+    turn = 0,
+    drag = null,
+    turned = false;
+  const cameraYaw = Math.atan2(camera.position.x, camera.position.z);
+  figure.root.rotation.y = cameraYaw - 0.08;
+  let station = null,
+    elapsed = 0,
+    stride = 0,
+    greetUntil = 0,
+    greeting = 0,
+    standing = 0,
+    activityTime = 0;
+  let targetsDirty = true, lastZoom = 0;
+  let previous = 0,
+    raf = 0,
+    inView = false,
+    ready = false,
+    failed = false,
+    noteOpener = null;
+  const ray = new THREE.Raycaster(),
+    pointer = new THREE.Vector2();
+  const projection = new THREE.Vector3();
+  const roots = [figure.root, ...objects.values()];
+  const ids = new Map([[figure.root, "me"], ...[...objects].map(([id, group]) => [group, id])]);
+
+  function showNote(id, opener) {
+    noteOpener = opener;
+    close.textContent = id === "me" ? "Zoom out" : "Close";
+    portraitHint.hidden = id !== "me";
+    canvas.setAttribute("aria-describedby", id === "me" ? portraitHint.id : hint.id);
+    noteLink.textContent = id === "me" ? "More about me" : stations[id].link;
+    noteLink.href = id === "me" ? aboutURL : stationLinks.get(id).href;
+    if (kofiLink) kofiLink.hidden = id !== "coffee";
+    note.hidden = false;
+    hint.hidden = true;
+    if (opener && opener !== canvas) noteLink.focus({ preventScroll: true });
+  }
+  function clearNote(restoreFocus = false) {
+    if (note.hidden) return;
+    portrait = false;
+    turn = 0;
+    drag = null;
+    canvas.setAttribute("aria-pressed", "false");
+    canvas.setAttribute("aria-describedby", hint.id);
+    note.hidden = true;
+    station = null;
+    goal.copy(home);
+    if (reducedMotion) place.copy(home);
+    schedule();
+    hint.hidden = false;
+    if (restoreFocus) noteOpener?.focus({ preventScroll: true });
+  }
+  function aim(id) {
+    station = id;
+    activityTime = 0;
+    greetUntil = 0;
+    const coords = stations[id].visit;
+    goal.set(coords[0], 0, coords[1]);
+    if (reducedMotion) place.copy(goal);
+    schedule();
+  }
+  function select(id, opener) {
+    if (portrait && id === "me") {
+      clearNote();
+      return;
+    }
+    portrait = id === "me";
+    canvas.setAttribute("aria-pressed", String(portrait));
+    if (portrait) {
+      station = null;
+      goal.copy(place);
+      greetUntil = elapsed + 2.2;
+    } else aim(id);
+    showNote(id, opener);
+    schedule();
+  }
+  for (const [id, link] of stationLinks) {
+    link.addEventListener("click", (e) => {
+      if (!ready || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      select(id, link);
+    });
+  }
+  close.addEventListener("click", () => clearNote(true));
+  host.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !note.hidden) {
+      e.preventDefault();
+      clearNote(true);
+    }
+  });
+  function hit(event) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      1 - ((event.clientY - rect.top) / rect.height) * 2,
+    );
+    ray.setFromCamera(pointer, camera);
+    const hit = ray.intersectObjects(roots.filter((object) => object.visible), true)[0];
+    if (hit) {
+      let object = hit.object;
+      while (object && !ids.has(object)) object = object.parent;
+      if (object) return ids.get(object);
+    }
+    // Keep the small cup and the handheld usable on a narrow touch screen.
+    for (const [id, object] of objects) {
+      if (!object.visible) continue;
+      projection.copy(object.position);
+      projection.y = id === "coffee" ? 0.16 : 0.3;
+      projection.project(camera);
+      if (
+        Math.hypot(
+          ((projection.x - pointer.x) * rect.width) / 2,
+          ((projection.y - pointer.y) * rect.height) / 2,
+        ) < 22
+      )
+        return id;
+    }
+    return null;
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    turned = false;
+    if (portrait && e.button === 0) drag = { x: e.clientX, y: e.clientY, turn, id: e.pointerId };
+  });
+  canvas.addEventListener("pointerup", () => {
+    drag = null;
+  });
+  canvas.addEventListener("pointercancel", () => {
+    drag = null;
+    turned = false;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (drag && e.pointerId === drag.id) {
+      const dx = e.clientX - drag.x;
+      if (!turned && Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) {
+        canvas.setPointerCapture(e.pointerId);
+        turned = true;
+      }
+      if (turned) {
+        turn = drag.turn + dx * 0.018;
+        schedule();
+        return;
+      }
+    }
+    if (e.pointerType === "touch") return;
+    const id = hit(e);
+    canvas.style.cursor = portrait ? "grab" : id ? "pointer" : "default";
+  });
+  canvas.addEventListener("click", (e) => {
+    if (turned) {
+      turned = false;
+      return;
+    }
+    const id = hit(e);
+    if (id) select(id, canvas);
+    else if (portrait) clearNote();
+  });
+  canvas.addEventListener("keydown", (e) => {
+    if (portrait && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      e.preventDefault();
+      turn += ((e.key === "ArrowLeft" ? -1 : 1) * Math.PI) / 6;
+      schedule();
+      return;
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      select("me", canvas);
+    }
+  });
+  function schedule() {
+    if (inView && !document.hidden && !failed && !raf) raf = requestAnimationFrame(frame);
+  }
+  function frame(now) {
+    raf = 0;
+    if (!inView || document.hidden || failed) return;
+    if (!reducedMotion && previous && now - previous < 31) {
+      schedule();
+      return;
+    }
+    const dt = previous ? Math.min(0.15, (now - previous) / 1000) : 0;
+    previous = now;
+    if (!reducedMotion) elapsed += dt;
+    const distance = place.distanceTo(goal);
+    const travelling = distance > 0.014;
+    standing = reducedMotion ? 0 : THREE.MathUtils.clamp(standing + (travelling ? dt / 0.56 : -dt / 0.55), 0, 1);
+    const moving = travelling && standing === 1 && !reducedMotion;
+    const active = !travelling && standing === 0 ? station : null;
+    if (active && !reducedMotion) activityTime += dt;
+    let yaw = cameraYaw - 0.08 + (portrait ? turn : 0);
+    if (moving) {
+      const dx = goal.x - place.x,
+        dz = goal.z - place.z;
+      const pace = Math.min(distance, dt * 0.91);
+      place.x += (dx / distance) * pace;
+      place.z += (dz / distance) * pace;
+      yaw = Math.atan2(dx, dz);
+      stride += pace * 11;
+    }
+    if (active) {
+      const prop = stations[station];
+      const bearing = Math.atan2(prop.x - place.x, prop.z - place.z);
+      yaw += THREE.MathUtils.clamp(Math.atan2(Math.sin(bearing - yaw), Math.cos(bearing - yaw)), -0.91, 0.91);
+    }
+    figure.root.rotation.y +=
+      Math.atan2(Math.sin(yaw - figure.root.rotation.y), Math.cos(yaw - figure.root.rotation.y)) *
+      (reducedMotion ? 1 : 1 - Math.exp(-dt * 8));
+    if (reducedMotion) greeting = Number(portrait);
+    else {
+      const welcoming = portrait && elapsed < greetUntil;
+      greeting = THREE.MathUtils.clamp(greeting + (welcoming ? dt / 0.95 : -dt / 1.1), 0, 1);
+    }
+    figure.pose(
+      elapsed,
+      stride,
+      moving,
+      THREE.MathUtils.smoothstep(greeting, 0, 1),
+      reducedMotion,
+      active,
+      standing,
+      activityTime,
+    );
+    objects.get("game").visible = active !== "game";
+    objects.get("coffee").visible = active !== "coffee";
+    footShadow.scale.x = 1.6 - standing * 0.6;
+    footShadow.position.x = place.x;
+    footShadow.position.z = place.z;
+    const targetMix = portrait ? 1 : 0;
+    if (zoomMix !== targetMix) {
+      zoomMix += (targetMix - zoomMix) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 6));
+      if (Math.abs(targetMix - zoomMix) < 0.002) zoomMix = targetMix;
+      camera.zoom = 1 + 0.62 * zoomMix;
+      camera.position.copy(wideCamera);
+      camera.position.x += place.x * zoomMix;
+      camera.position.z += place.z * zoomMix;
+      camera.updateProjectionMatrix();
+    }
+    const framedY = wideCamera.y + 0.08 * zoomMix + 0.27 * standing;
+    if (camera.position.y !== framedY) {
+      camera.position.y = framedY;
+      targetsDirty = true;
+    }
+    renderer.render(scene, camera);
+    if (targetsDirty || lastZoom !== camera.zoom) {
+      for (const [id, anchor] of stationLinks) {
+        projection.copy(objects.get(id).position);
+        projection.y = id === "coffee" ? 0.16 : 0.3;
+        projection.project(camera);
+        anchor.style.left = ((1 + projection.x) * 50) + "%";
+        anchor.style.top = ((1 - projection.y) * 50) + "%";
+      }
+      targetsDirty = false;
+      lastZoom = camera.zoom;
+    }
+    if (!ready) {
+      ready = true;
+      poster.hidden = true;
+      hint.hidden = false;
+      exhibit.dataset.ready = "true";
+    }
+    if (!reducedMotion) schedule();
+  }
+  function resize() {
+    targetsDirty = true;
+    const w = field.clientWidth,
+      h = field.clientHeight;
+    if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
+    renderer.setSize(w, h, false);
+    const halfHeight = Math.max(1.42, (2.63 * h) / w);
+    camera.top = halfHeight;
+    camera.bottom = -halfHeight;
+    camera.left = (-halfHeight * w) / h;
+    camera.right = -camera.left;
+    camera.updateProjectionMatrix();
+    schedule();
+  }
+  function theme() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    sky.color.setHex(dark ? 0xf8ecdd : 0xfff4df);
+    sky.groundColor.setHex(dark ? 0xbab5a6 : 0xc9b99f);
+    wash.material.color.setHex(dark ? 0x718567 : 0xbab895);
+    schedule();
+  }
+  function suspend() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    previous = 0;
+  }
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (inView) schedule();
+    else suspend();
+  }).observe(field);
+  new ResizeObserver(resize).observe(field);
+  new MutationObserver(theme).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) suspend();
+    else schedule();
+  });
+  motion.addEventListener("change", (event) => {
+    reducedMotion = event.matches;
+    if (reducedMotion) place.copy(goal);
+    schedule();
+  });
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    failed = true;
+    ready = false;
+    suspend();
+    clearNote();
+    canvas.hidden = true;
+    for (const anchor of stationLinks.values()) {
+      anchor.style.removeProperty("left");
+      anchor.style.removeProperty("top");
+    }
+    poster.hidden = false;
+    hint.hidden = true;
+    delete exhibit.dataset.ready;
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    failed = false;
+    canvas.hidden = false;
+    resize();
+    schedule();
+  });
+  canvas.hidden = false;
+  theme();
+  resize();
+}

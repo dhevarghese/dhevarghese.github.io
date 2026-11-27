@@ -1,0 +1,16 @@
+<div class="pixel-stage{% if include.tour %} pixel-stage-tour{% endif %}" data-pixel-stage>
+  {% if include.tour %}{% assign poster = 'walk' %}{% else %}{% assign poster = 'landing' %}{% endif %}
+  <picture class="pixel-poster">
+    <source media="(max-width: 800px) and (orientation: portrait), (max-width: 550px)" srcset="{{ poster | append: '-portrait.webp' | prepend: '/assets/img/notebook/pixel/' | relative_url }}">
+    <img src="{{ poster | append: '-wide.webp' | prepend: '/assets/img/notebook/pixel/' | relative_url }}" width="1440" height="720"
+         alt="Dheeraj standing on an arched bridge in front of Amsterdam’s canal houses.">
+  </picture>
+  <canvas class="pixel-canvas" tabindex="0" role="group" aria-label="Rotatable pixel-art canal. Use the left and right arrow keys to turn the view."></canvas>
+  <span class="pixel-hotspot" aria-hidden="true" hidden></span>
+  <div hidden>{% for place in site.data.canal_places %}<span data-landmark="{{ place.id }}">{{ place.name }}</span>{% endfor %}</div>
+  <div class="pixel-stage-tools" role="group" aria-label="Camera rotation">
+    <span class="turn-hint">Drag to turn</span>
+    <button type="button" data-turn="-1" aria-label="Turn camera left" title="Turn camera left"><span class="turn-icon" aria-hidden="true"></span></button>
+    <button type="button" data-turn="1" aria-label="Turn camera right" title="Turn camera right"><span class="turn-icon" aria-hidden="true"></span></button>
+  </div>
+</div>

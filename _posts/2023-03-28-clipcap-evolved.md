@@ -6,6 +6,7 @@ tags: Visual-Language-Models
 giscus_comments: false
 date: 2023-03-28
 featured: false
+blog_index: false
 citation: true
 
 authors:
@@ -59,7 +60,7 @@ toc:
   - name: Results
     subsections:  
       - name: Baseline Runs
-      - name: Comparison of LMs
+      - name: Comparison of Language Models
       - name: Analyzing the Utility of Unpooled Visual Representations
       - name: Application of LoRA
       - name: T5 Weights

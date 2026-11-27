@@ -1,0 +1,47 @@
+.koi-pond {
+  --pond-deep: #133e39;
+  --pond-shade: #0c302e;
+  --water-mark: #37665c;
+  --water-light: #538272;
+  --reed: #739873;
+  --pad: #47785e;
+  --scale-light: #fbefd0;
+  --scale-shade: #a2bfaa;
+  --scale-orange: #ff8b50;
+  --scale-gold: #f6be67;
+  --scale-dark: #63968c;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--pond-deep);
+  color: var(--scale-light);
+}
+html[data-theme="dark"] .koi-pond {
+  --pond-deep: #0b282b;
+  --pond-shade: #071f24;
+  --water-mark: #284b4e;
+  --water-light: #406666;
+  --pad: #355b4e;
+  --reed: #729589;
+}
+.pond-water, .pond-water canvas, .pond-still { display: block; width: 100%; height: 100%; }
+.pond-water, .pond-still { position: absolute; inset: 0; margin: 0; border: 0; padding: 0; background: transparent; }
+.pond-water { cursor: crosshair; touch-action: manipulation; }
+.pond-water:focus-visible { outline: 2px dashed var(--scale-gold); outline-offset: -6px; }
+.pond-still { display: grid; place-content: center; color: var(--scale-light); font: 600 clamp(10px, 1.5vw, 16px)/1.3 monospace; }
+.pond-play {
+  position: absolute; bottom: 9px; right: 10px;
+  display: grid; place-items: center;
+  min-width: 32px; min-height: 32px; padding: 0;
+  border: 1px solid #86a99b; border-radius: 50%;
+  background: var(--pond-deep); color: var(--scale-light);
+  font: bold 14px/1 monospace; cursor: pointer;
+}
+.pond-play span, .pond-still span { color: inherit; }
+.pond-play:is(:hover,:focus-visible) { color: var(--scale-gold); border-color: currentColor; }
+.koi-pond [hidden] { display: none !important; }
+.bridge-pond { display: grid; min-height: 420px; }
+@media (max-width: 700px) {
+  .bridge-pond { min-height: clamp(240px, 38svh, 340px); }
+}

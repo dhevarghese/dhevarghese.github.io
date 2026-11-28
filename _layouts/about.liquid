@@ -6,9 +6,10 @@ layout: default
   <span class="landing-location"><i class="ti ti-map-pin" aria-hidden="true"></i> Amsterdam, NL</span>
   {% if page.social %}
     <div class="profile-links">
-      <a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}">Google Scholar</a>
-      <a href="https://github.com/{{ site.github_username }}">GitHub</a>
-      {% if site.linkedin_username %}<a href="https://www.linkedin.com/in/{{ site.linkedin_username }}/">LinkedIn</a>{% endif %}
+      <a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}" aria-label="Google Scholar" title="Google Scholar"><i class="ai ai-google-scholar" aria-hidden="true"></i></a>
+      <a href="https://github.com/{{ site.github_username }}" aria-label="GitHub" title="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+      {% if site.linkedin_username %}<a href="https://www.linkedin.com/in/{{ site.linkedin_username }}/" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin" aria-hidden="true"></i></a>{% endif %}
+      {% if site.x_username %}<a href="https://x.com/{{ site.x_username }}" aria-label="X (Twitter)" title="X (Twitter)"><i class="fa-brands fa-twitter" aria-hidden="true"></i></a>{% endif %}
     </div>
   {% endif %}
 </div>

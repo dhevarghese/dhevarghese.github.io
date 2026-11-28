@@ -4,7 +4,7 @@
 <a class="research-card" href="{% if paper_url %}{{ paper_url }}{% else %}{{ '/publications/' | relative_url }}#{{ entry.key }}{% endif %}">
   {% if entry.card_art %}
     <div class="research-art {{ entry.card_art }}">
-      <img src="{{ entry.card_art | append: '.webp' | prepend: '/assets/img/notebook/pixel/' | relative_url }}" width="480" height="480" alt="" loading="lazy">
+      {% include paper-art.liquid entry=entry size=480 %}
     </div>
   {% endif %}
   <p class="paper-meta">{{ entry.short_venue | default: entry.journal | default: entry.booktitle }} <span aria-hidden="true">/</span> {{ entry.year }}</p>

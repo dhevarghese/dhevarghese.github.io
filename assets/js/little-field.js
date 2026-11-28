@@ -2,6 +2,9 @@ import * as THREE from "../third-party/three-r160/three.module.min.js";
 import { createLittleDheeraj } from "./little-dheeraj.js";
 import { createMeadow, stations } from "./little-meadow.js";
 
+const HAND_RISE = 0.38, WRIST_BEAT = 0.30, HAND_RETURN = 0.44;
+const WAVE_DURATION = 2 * WRIST_BEAT;
+
 const exhibit = document.querySelector("[data-little-scene]");
 if (exhibit) mount(exhibit);
 
@@ -74,11 +77,11 @@ async function mount(exhibit) {
   const stationLinks = new Map([...field.querySelectorAll("[data-object]")].map((a) => [a.dataset.object, a]));
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let reducedMotion = motion.matches;
-  const home = new THREE.Vector3(0, 0, -0.14),
+  const home = new THREE.Vector3(-0.02, 0, -1.03),
     goal = home.clone(),
-    place = figure.root.position;
-  place.copy(home);
+    place = home.clone();
   const wideCamera = camera.position.clone();
+  const viewUp = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
   let portrait = false,
     zoomMix = 0,
     turn = 0,
@@ -89,11 +92,13 @@ async function mount(exhibit) {
   let station = null,
     elapsed = 0,
     stride = 0,
-    greetUntil = 0,
+    wristTime = 0,
     greeting = 0,
     standing = 0,
+    cameraStand = 0,
     activityTime = 0;
   let targetsDirty = true, lastZoom = 0;
+  let restStart = 0, restEnd = 1, recline = 0;
   let previous = 0,
     raf = 0,
     inView = false,
@@ -136,7 +141,6 @@ async function mount(exhibit) {
   function aim(id) {
     station = id;
     activityTime = 0;
-    greetUntil = 0;
     const coords = stations[id].visit;
     goal.set(coords[0], 0, coords[1]);
     if (reducedMotion) place.copy(goal);
@@ -152,7 +156,7 @@ async function mount(exhibit) {
     if (portrait) {
       station = null;
       goal.copy(place);
-      greetUntil = elapsed + 2.2;
+      if (greeting === 0 || wristTime === WAVE_DURATION) wristTime = 0;
     } else aim(id);
     showNote(id, opener);
     schedule();
@@ -255,16 +259,26 @@ async function mount(exhibit) {
   function frame(now) {
     raf = 0;
     if (!inView || document.hidden || failed) return;
-    if (!reducedMotion && previous && now - previous < 31) {
+    const distance = place.distanceTo(goal);
+    const travelling = distance > 0.014;
+    const canRest = !reducedMotion && !portrait && !station && !travelling && standing === 0 && greeting === 0;
+    const targetRest = canRest ? THREE.MathUtils.smoothstep(window.scrollY, restStart, restEnd) : 0;
+    // Follow scrolling at the display refresh rate; the idle meadow can run at 30 fps.
+    const settling = Math.abs(targetRest - recline) > 0.0002;
+    if (!settling && !travelling && !standing && !cameraStand && !portrait && !zoomMix && !greeting && !reducedMotion && previous && now - previous < 31) {
       schedule();
       return;
     }
     const dt = previous ? Math.min(0.15, (now - previous) / 1000) : 0;
     previous = now;
     if (!reducedMotion) elapsed += dt;
-    const distance = place.distanceTo(goal);
-    const travelling = distance > 0.014;
-    standing = reducedMotion ? 0 : THREE.MathUtils.clamp(standing + (travelling ? dt / 0.56 : -dt / 0.55), 0, 1);
+    if (reducedMotion || !settling) recline = targetRest;
+    else {
+      const change = (targetRest - recline) * (1 - Math.exp(-dt * (canRest ? 9 : 18)));
+      const limit = dt * (canRest ? 1.25 : 3);
+      recline += THREE.MathUtils.clamp(change, -limit, limit);
+    }
+    standing = reducedMotion ? 0 : THREE.MathUtils.clamp(standing + (travelling && recline < 0.02 && greeting === 0 ? dt / 0.56 : -dt / 0.55), 0, 1);
     const moving = travelling && standing === 1 && !reducedMotion;
     const active = !travelling && standing === 0 ? station : null;
     if (active && !reducedMotion) activityTime += dt;
@@ -286,10 +300,18 @@ async function mount(exhibit) {
     figure.root.rotation.y +=
       Math.atan2(Math.sin(yaw - figure.root.rotation.y), Math.cos(yaw - figure.root.rotation.y)) *
       (reducedMotion ? 1 : 1 - Math.exp(-dt * 8));
+    let wrist = 0;
     if (reducedMotion) greeting = Number(portrait);
     else {
-      const welcoming = portrait && elapsed < greetUntil;
-      greeting = THREE.MathUtils.clamp(greeting + (welcoming ? dt / 0.95 : -dt / 1.1), 0, 1);
+      // Start the two little wrist turns when the palm arrives beside his face.
+      const welcoming = portrait && recline === 0 && standing === 0 && wristTime < WAVE_DURATION;
+      if (welcoming) {
+        const riseLeft = (1 - greeting) * HAND_RISE;
+        greeting = Math.min(1, greeting + dt / HAND_RISE);
+        wristTime = Math.min(WAVE_DURATION, wristTime + Math.max(0, dt - riseLeft));
+      } else greeting = Math.max(0, greeting - dt / HAND_RETURN);
+      const beat = wristTime / WRIST_BEAT;
+      wrist = Math.sin(Math.PI * beat) ** 2 * (0.75 - 0.16 * beat);
     }
     figure.pose(
       elapsed,
@@ -300,23 +322,49 @@ async function mount(exhibit) {
       active,
       standing,
       activityTime,
+      recline,
+      wrist,
     );
+    figure.root.position.copy(place);
     objects.get("game").visible = active !== "game";
     objects.get("coffee").visible = active !== "coffee";
-    footShadow.scale.x = 1.6 - standing * 0.6;
-    footShadow.position.x = place.x;
-    footShadow.position.z = place.z;
-    const targetMix = portrait ? 1 : 0;
+    const shadowShift = 0.24 * recline;
+    footShadow.scale.x = 1.6 - standing * 0.6 + recline * 1.5;
+    footShadow.position.x = place.x - shadowShift * Math.cos(cameraYaw);
+    footShadow.position.z = place.z + shadowShift * Math.sin(cameraYaw);
+    const targetMix = portrait && standing === 0 ? 1 : 0;
     if (zoomMix !== targetMix) {
       zoomMix += (targetMix - zoomMix) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 6));
       if (Math.abs(targetMix - zoomMix) < 0.002) zoomMix = targetMix;
-      camera.zoom = 1 + 0.62 * zoomMix;
       camera.position.copy(wideCamera);
       camera.position.x += place.x * zoomMix;
       camera.position.z += place.z * zoomMix;
+    }
+    let zoom = 1 + 0.62 * zoomMix;
+    let framedY = wideCamera.y + 0.08 * zoomMix;
+    // Give him headroom immediately on the rise, then let the wide shot settle behind him.
+    cameraStand = reducedMotion ? 0 : Math.max(standing, THREE.MathUtils.damp(cameraStand, standing, 5.5, dt));
+    if (cameraStand < 0.001) cameraStand = 0;
+    if (cameraStand > 0) {
+      const height = figure.standingHeight(cameraStand);
+      // As he rises, widen the view to keep both the curls and the meadow foreground in frame.
+      const half = 0.86 * camera.top;
+      const ground = place.dot(viewUp), crown = ground + height * viewUp.y;
+      const meadowFloor = wideCamera.dot(viewUp) - 0.90 * camera.top;
+      const floor = THREE.MathUtils.lerp(ground, Math.min(ground, meadowFloor), THREE.MathUtils.smoothstep(cameraStand, 0, 1));
+      const fit = Math.min(zoom, 2 * half / (crown - floor));
+      const weight = THREE.MathUtils.smoothstep(cameraStand, 0, 0.45);
+      const offset = camera.position.x * viewUp.x + camera.position.z * viewUp.z;
+      const minY = (crown - half / fit - offset) / viewUp.y;
+      const maxY = (floor + half / fit - offset) / viewUp.y;
+      const center = THREE.MathUtils.clamp(framedY + 0.27 * cameraStand, minY, maxY);
+      zoom = THREE.MathUtils.lerp(zoom, fit, weight);
+      framedY = THREE.MathUtils.lerp(framedY, center, weight);
+    }
+    if (camera.zoom !== zoom) {
+      camera.zoom = zoom;
       camera.updateProjectionMatrix();
     }
-    const framedY = wideCamera.y + 0.08 * zoomMix + 0.27 * standing;
     if (camera.position.y !== framedY) {
       camera.position.y = framedY;
       targetsDirty = true;
@@ -346,6 +394,11 @@ async function mount(exhibit) {
     const w = field.clientWidth,
       h = field.clientHeight;
     if (!w || !h) return;
+    // Finish the movement while the resting figure is still visible, on both
+    // the two-column desktop hero and the taller, stacked mobile layout.
+    const top = field.getBoundingClientRect().top + window.scrollY;
+    restStart = Math.max(0, top + 0.85 * h - window.innerHeight);
+    restEnd = Math.max(restStart + 70, top + h * 0.37);
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
     renderer.setSize(w, h, false);
     const halfHeight = Math.max(1.42, (2.63 * h) / w);
@@ -357,10 +410,10 @@ async function mount(exhibit) {
     schedule();
   }
   function theme() {
-    const dark = document.documentElement.dataset.theme === "dark";
-    sky.color.setHex(dark ? 0xf8ecdd : 0xfff4df);
-    sky.groundColor.setHex(dark ? 0xbab5a6 : 0xc9b99f);
-    wash.material.color.setHex(dark ? 0x718567 : 0xbab895);
+    const colors = getComputedStyle(document.documentElement);
+    sky.color.set(colors.getPropertyValue("--meadow-sky").trim() || "#fff4df");
+    sky.groundColor.set(colors.getPropertyValue("--meadow-ground").trim() || "#c9b99f");
+    wash.material.color.set(colors.getPropertyValue("--meadow-wash").trim() || "#bab895");
     schedule();
   }
   function suspend() {
@@ -373,10 +426,12 @@ async function mount(exhibit) {
     if (inView) schedule();
     else suspend();
   }).observe(field);
-  new ResizeObserver(resize).observe(field);
+  new ResizeObserver(resize).observe(host);
+  window.addEventListener("resize", resize);
+  document.fonts.ready.then(resize);
   new MutationObserver(theme).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-theme"],
+    attributeFilter: ["data-theme", "data-palette"],
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) suspend();

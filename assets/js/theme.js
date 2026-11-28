@@ -1,28 +1,8 @@
-// Has to be in the head tag, otherwise a flicker effect will occur.
-
-// Follow the system again when a toggle returns to its preferred appearance.
-let toggleThemeSetting = () => {
-  const next = determineComputedTheme() === "dark" ? "light" : "dark";
-  const system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  setThemeSetting(next === system ? "system" : next);
-};
-
-// Change the theme setting and apply the theme.
-let setThemeSetting = (themeSetting) => {
-  document.documentElement.setAttribute("data-theme-setting", themeSetting);
-  try {
-    localStorage.setItem("theme", themeSetting);
-  } catch {
-    // The current tab can still switch themes when storage is unavailable.
-  }
-  applyTheme();
-};
-
 // Apply the computed dark or light theme to the website.
 let applyTheme = () => {
   let theme = determineComputedTheme();
 
-  transTheme();
+  if (document.readyState !== "loading") transTheme();
   setHighlight(theme);
   setGiscusTheme(theme);
 
@@ -47,7 +27,7 @@ let applyTheme = () => {
   }
 
   document.documentElement.setAttribute("data-theme", theme);
-  updateThemeLabel(theme);
+
 
   // Add class to tables.
   let tables = document.getElementsByTagName("table");
@@ -191,65 +171,42 @@ let transTheme = () => {
   }, 500);
 };
 
-// Determine the expected state of the theme toggle, which can be "dark", "light", or
-// "system". Default is "system".
-let determineThemeSetting = () => {
-  let themeSetting = document.documentElement.getAttribute("data-theme-setting");
-  if (!themeSetting) {
-    try {
-      themeSetting = localStorage.getItem("theme");
-    } catch {
-      themeSetting = "system";
+// The reserve palettes remain in notebook.css. Change this value to try one.
+const darkPalette = "canal";
+const darkPalettes = ["canal", "evergreen", "lamplight", "mulberry"];
+let currentTheme = "light";
+let determineComputedTheme = () => currentTheme;
+
+function selectTheme(theme) {
+  currentTheme = theme;
+  const root = document.documentElement;
+  root.setAttribute("data-palette", theme === "dark" ? darkPalette : "light");
+  root.dataset.themeSetting = theme;
+  applyTheme();
+}
+
+function initTheme() {
+  let saved;
+  try { saved = localStorage.getItem("theme"); } catch { /* Storage is optional. */ }
+  // Migrate earlier explicit dark choices, including named palette previews.
+  selectTheme(saved === "dark" || darkPalettes.includes(saved) ? "dark" : "light");
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const toggle = document.getElementById("light-toggle");
+    if (!toggle) return;
+    function sync() {
+      const label = currentTheme === "light" ? "Switch to dark mode" : "Switch to light mode";
+      toggle.title = label;
+      toggle.setAttribute("aria-label", label);
+      toggle.setAttribute("aria-pressed", String(currentTheme === "dark"));
     }
-  }
-  if (themeSetting != "dark" && themeSetting != "light" && themeSetting != "system") {
-    themeSetting = "system";
-  }
-  return themeSetting;
-};
-
-// Determine the computed theme, which can be "dark" or "light". If the theme setting is
-// "system", the computed theme is determined based on the user's system preference.
-let determineComputedTheme = () => {
-  let themeSetting = determineThemeSetting();
-  if (themeSetting == "system") {
-    const userPref = window.matchMedia;
-    if (userPref && userPref("(prefers-color-scheme: dark)").matches) {
-      return "dark";
-    } else {
-      return "light";
-    }
-  } else {
-    return themeSetting;
-  }
-};
-
-let updateThemeLabel = (theme) => {
-  const toggle = document.getElementById("light-toggle");
-  if (!toggle) return;
-  const label = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
-  toggle.setAttribute("aria-label", label);
-  toggle.title = label;
-};
-
-let initTheme = () => {
-  let themeSetting = determineThemeSetting();
-
-  setThemeSetting(themeSetting);
-
-  // Add event listener to the theme toggle button.
-  document.addEventListener("DOMContentLoaded", function () {
-    const mode_toggle = document.getElementById("light-toggle");
-
-    if (!mode_toggle) return;
-    updateThemeLabel(determineComputedTheme());
-    mode_toggle.addEventListener("click", function () {
-      toggleThemeSetting();
+    sync();
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      const next = currentTheme === "light" ? "dark" : "light";
+      selectTheme(next);
+      try { localStorage.setItem("theme", next); } catch { /* Use this tab's choice. */ }
+      sync();
     });
   });
-
-  // Add event listener to the system theme preference change.
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
-    applyTheme();
-  });
-};
+}

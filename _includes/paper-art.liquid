@@ -1,0 +1,3 @@
+{%- assign folder = '/assets/img/notebook/pixel/' -%}
+{%- if include.entry.card_cover -%}{%- assign folder = '/assets/img/notebook/' -%}{%- endif -%}
+<img {% if include.class %}class="{{ include.class }}" {% endif %}src="{{ include.entry.card_cover | default: include.entry.card_art | append: '.webp' | prepend: folder | relative_url }}" width="{{ include.size }}" height="{{ include.size }}" loading="lazy" alt="">

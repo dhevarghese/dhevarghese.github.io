@@ -72,10 +72,9 @@
         </ul>
       </div>
       {% if site.enable_darkmode %}
-        <button type="button" id="light-toggle" aria-label="Change color theme" title="Change color theme">
-          <i class="ti ti-sun-moon" id="light-toggle-system" aria-hidden="true"></i>
-          <i class="ti ti-moon" id="light-toggle-dark" aria-hidden="true"></i>
+        <button type="button" id="light-toggle" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode" hidden>
           <i class="ti ti-sun" id="light-toggle-light" aria-hidden="true"></i>
+          <i class="ti ti-moon" id="light-toggle-dark" aria-hidden="true"></i>
         </button>
       {% endif %}
     </div>

@@ -26,7 +26,7 @@
         {% endif %}
       {% endif %}
       {% if entry.card_art %}
-        <img class="paper-icon" src="{{ entry.card_art | append: '.webp' | prepend: '/assets/img/notebook/pixel/' | relative_url }}" width="120" height="120" alt="" loading="lazy">
+        {% include paper-art.liquid entry=entry size=120 class="paper-icon" %}
       {% elsif entry.preview %}
         {% if entry.preview contains '://' %}
           <img class="preview z-depth-1 rounded" src="{{ entry.preview }}">

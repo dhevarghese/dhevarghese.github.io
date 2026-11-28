@@ -3,15 +3,15 @@ import { clayParts } from "./clay-parts.js";
 
 export const stations = {
   library: {
-    x: -1.56,
+    x: -1.79,
     z: 0.34,
-    visit: [-1.02, 0.62],
+    visit: [-0.69, 0.16],
     link: "Read about TinyLibrary",
   },
   game: {
-    x: 1.5,
-    z: -0.28,
-    visit: [1.02, 0.16],
+    x: 1.92,
+    z: -0.15,
+    visit: [1.44, 0.29],
     link: "Explore PlaySuite",
   },
   coffee: {

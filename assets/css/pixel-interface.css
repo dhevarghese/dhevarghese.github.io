@@ -18,17 +18,6 @@
   --button-text: #fffae9;
   --line: #bdc6b4;
 }
-html[data-theme="dark"] {
-  --paper: #182b27;
-  --panel: #223a32;
-  --panel-line: #6c8269;
-  --frame: #83967c;
-  --face-bg: #4c5746;
-  --land-ink: #fbf4d5;
-  --land-accent: #b9dfb9;
-  --button-bg: #acd0aa;
-  --button-text: #162f26;
-}
 body { background-color: var(--paper); }
 #navbar.navbar { border-bottom: 1px solid var(--frame); }
 #navbar #light-toggle {
@@ -51,10 +40,9 @@ body { background-color: var(--paper); }
   box-shadow: 3px 3px var(--panel-line);
   border-radius: 0;
 }
-.research-art img, .room-art img, .blog-masthead img {
+ .room-art img, .blog-masthead img {
   image-rendering: pixelated;
 }
-.research-art img { mask-image: none; }
 .research-card:hover .research-art { border-color: var(--accent); }
 .research-card:hover img { transform: none; }
 .paper-meta, .note-title .note-kicker {

@@ -117,8 +117,19 @@ html[data-theme="dark"] :is( .tour-window) { background: #233f3e; }
   font: 500 16px/1.4 var(--pixel-display);
 }
 .landing-location { display: flex; align-items: center; gap: 6px; }
-.landing-strip .profile-links { margin: 0; gap: 10px 22px; }
-.landing-strip .profile-links a { color: var(--accent); background: none; padding: 0; font: inherit; }
+.landing-strip .profile-links { margin: 0; gap: 4px; }
+.landing-strip .profile-links a {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 23px;
+  line-height: 1;
+}
+.landing-strip .profile-links a:hover,
+.landing-strip .profile-links a:focus-visible { background: var(--wash); text-decoration: none; }
+.landing-strip .profile-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .bio-portrait {
   float: right;
   width: clamp(120px, 34%, 184px);
@@ -195,7 +206,7 @@ body.canal-page:has(.pixel-tour[data-guided]:not([hidden])) > header { position:
    .stop-copy { gap: 8px 12px; padding: 13px 14px; }
   .speaker-face { width: 60px; height: 60px; }
   .landing-strip { gap: 6px 10px; font-size: 14px; }
-  .landing-strip .profile-links { gap: 10px; }
+  .landing-strip .profile-links { gap: 2px; }
   .tour-mast h1 { font-size: clamp(32px, 8.6vw, 48px); }
   .tour-mast p { margin-top: 5px; font-size: 15px; }
   .stop-text h2 { font-size: 24px; }

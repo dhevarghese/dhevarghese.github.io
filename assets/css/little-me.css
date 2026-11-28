@@ -94,8 +94,8 @@
   border-radius: 8px;
 }
 .little-hotspot:focus-visible { outline: 2px solid var(--land-accent); }
-.little-hotspot[data-object="library"] { left: 19.7%; top: 65%; }
-.little-hotspot[data-object="game"] { left: 78.9%; top: 66.5%; }
+.little-hotspot[data-object="library"] { left: 15.5%; top: 64.5%; }
+.little-hotspot[data-object="game"] { left: 86.0%; top: 68.3%; }
 .little-hotspot[data-object="coffee"] { left: 60.7%; top: 81.5%; }
 .little-exhibit[data-ready] .little-hotspot { pointer-events: none; }
 .little-note {
